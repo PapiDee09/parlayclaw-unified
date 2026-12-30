@@ -1,6 +1,33 @@
-// src/models/combinator.ts — Exact Target-Odds Combinator & Zero-Repeat Stochastic Sampler (v4.4.0)
+// src/models/combinator.ts — Exact Target-Odds Combinator & Zero-Repeat Stochastic Sampler (v4.4.1)
 
 import { MarketCategory, PredictPick } from "./types";
+
+const VIRTUAL_SRL_RE =
+  /\bsrl\b|\(srl\)|simulated reality|virtual|e-?football|e-?basketball|esports|cyber/i;
+
+export function isVirtualOrSrlEvent(ev: any): boolean {
+  if (!ev || typeof ev !== "object") return false;
+  const fields = [
+    ev.homeTeamName,
+    ev.awayTeamName,
+    ev.homeTeam,
+    ev.awayTeam,
+    ev.matchName,
+    ev._league,
+    ev.league,
+    ev.tournamentName,
+    ev?.sport?.category?.tournament?.name,
+    ev._category,
+    ev.categoryName,
+    ev?.sport?.category?.name,
+  ];
+  for (const val of fields) {
+    if (typeof val === "string" && val && VIRTUAL_SRL_RE.test(val)) {
+      return true;
+    }
+  }
+  return false;
+}
 
 export function classifyMarketCategory(
   marketId: string,

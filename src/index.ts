@@ -160,7 +160,7 @@ export default {
         return jsonResponse(request, {
           ...sb,
           app: "parlayclaw-unified",
-          version: "4.4.0",
+          version: "4.4.1",
           relayConfigured: Boolean(relay),
           adapterHealth: {
             sportybet_ng: sb,
@@ -271,6 +271,7 @@ export default {
             tier: body.tier || "all",
             excludeEventIds: Array.isArray(body.excludeEventIds) ? body.excludeEventIds : [],
             nonce: body.nonce ?? Date.now(),
+            includeVirtuals: Boolean(body.includeVirtuals),
             targetBookmaker,
             autoBook,
           },

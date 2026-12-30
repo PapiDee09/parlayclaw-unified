@@ -13,7 +13,7 @@ import {
   sportyFetch,
 } from "../core/http";
 import { SR_SPORT_TO_ID } from "../core/parser";
-import { classifyMarketCategory, solveTargetOdds } from "./combinator";
+import { classifyMarketCategory, isVirtualOrSrlEvent, solveTargetOdds } from "./combinator";
 import {
   MarketCategory,
   PredictFixtureSummary,
@@ -135,6 +135,7 @@ export class ValueFilterModel implements PredictionModel {
 
     const sportFilter = normalizeSportsFilter(params?.sports);
     const marketFilter = normalizeMarketsFilter(params?.markets);
+    const includeVirtuals = Boolean(params?.includeVirtuals);
     const autoBook = params?.autoBook !== false;
     const targetBookmaker = params?.targetBookmaker || "sportybet_ng";
 
@@ -145,6 +146,7 @@ export class ValueFilterModel implements PredictionModel {
 
     for (const ev of events) {
       if (ev.status !== undefined && Number(ev.status) !== 0 && Number(ev.status) !== 1) continue;
+      if (!includeVirtuals && isVirtualOrSrlEvent(ev)) continue;
       const sportId = String(ev._sportId || ev?.sport?.id || "sr:sport:1");
       const sport = SR_SPORT_TO_ID[sportId] || "football";
       if (sportFilter && !sportFilter.has(sport)) continue;

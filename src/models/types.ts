@@ -16,6 +16,7 @@ export interface PredictParams {
   tier?: PredictTierFilter;
   excludeEventIds?: string[];
   nonce?: string | number;
+  includeVirtuals?: boolean;
   targetBookmaker?: BookmakerId;
   autoBook?: boolean;
 }

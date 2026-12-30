@@ -15,7 +15,7 @@ import {
   sportyFetch,
 } from "../core/http";
 import { CanonicalMarketType } from "../core/schema";
-import { classifyMarketCategory, solveTargetOdds } from "./combinator";
+import { classifyMarketCategory, isVirtualOrSrlEvent, solveTargetOdds } from "./combinator";
 import {
   MarketCategory,
   PredictFixtureSummary,
@@ -119,6 +119,7 @@ export class DeeBbModel implements PredictionModel {
     const tierFilter: PredictTierFilter =
       params?.tier === "tier1" || params?.tier === "tier2" ? params.tier : "all";
     const marketFilter = normalizeMarketsFilter(params?.markets);
+    const includeVirtuals = Boolean(params?.includeVirtuals);
     const autoBook = params?.autoBook !== false;
     const targetBookmaker = params?.targetBookmaker || "sportybet_ng";
 
@@ -128,6 +129,7 @@ export class DeeBbModel implements PredictionModel {
 
     for (const ev of events) {
       if (ev.status !== undefined && Number(ev.status) !== 0 && Number(ev.status) !== 1) continue;
+      if (!includeVirtuals && isVirtualOrSrlEvent(ev)) continue;
 
       const evId = String(ev.eventId);
       const homeTeam = String(ev.homeTeamName || "");
