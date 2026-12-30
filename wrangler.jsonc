@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "parlayclaw-unified",
+  "main": "dist/worker.js",
+  "compatibility_date": "2026-12-30",
+  "routes": [
+    { "pattern": "parlay.rarespace.work", "custom_domain": true },
+    { "pattern": "picks.rarespace.work", "custom_domain": true }
+  ]
+}

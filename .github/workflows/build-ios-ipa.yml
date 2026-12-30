@@ -1,0 +1,54 @@
+name: Build ParlayClaw iOS IPA (Unsigned / AltStore)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Mobile Dependencies & Sync Capacitor iOS
+        working-directory: mobile
+        run: |
+          npm ci || npm install
+          npx cap sync ios
+
+      - name: Install CocoaPods Dependencies
+        working-directory: mobile/ios/App
+        run: pod install
+
+      - name: Build Unsigned Release App Bundle (iphoneos)
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            -derivedDataPath build \
+            clean build
+
+      - name: Package Payload/App.app into ParlayClaw-unsigned.ipa
+        working-directory: mobile/ios/App
+        run: |
+          rm -rf Payload ParlayClaw-unsigned.ipa
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry ParlayClaw-unsigned.ipa Payload
+          ls -lh ParlayClaw-unsigned.ipa
+
+      - name: Upload ParlayClaw-unsigned.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ParlayClaw-unsigned.ipa
+          path: mobile/ios/App/ParlayClaw-unsigned.ipa
+          retention-days: 30

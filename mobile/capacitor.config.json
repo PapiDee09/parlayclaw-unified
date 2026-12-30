@@ -1,0 +1,29 @@
+{
+  "appId": "work.rarespace.parlayclaw",
+  "appName": "ParlayClaw",
+  "webDir": "www",
+  "backgroundColor": "#FFFFFF",
+  "server": {
+    "url": "https://parlay.rarespace.work",
+    "cleartext": false,
+    "allowNavigation": [
+      "parlay.rarespace.work",
+      "picks.rarespace.work",
+      "www.sportybet.com",
+      "www.msport.com"
+    ]
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#FFFFFF",
+      "androidSplashResourceName": "splash",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "LIGHT",
+      "backgroundColor": "#FFFFFF",
+      "overlaysWebView": false
+    }
+  }
+}

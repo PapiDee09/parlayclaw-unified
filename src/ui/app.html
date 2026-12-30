@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ParlayClaw — Universal Parlay Booker &amp; Slip Editor</title>
+  <meta name="description" content="Cross-platform all-sports parlay booker, booking code Import/Edit/Rebook Slip Editor, and DEE BB Basketball Analytics by Rare Space." />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ParlayClaw" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --soft: #f7f8f7;
+      --ink: #111111;
+      --muted: #5b635e;
+      --subtle: #838b86;
+      --line: #e5e8e6;
+      --line-strong: #cdd3cf;
+      --lime: #c7f36b;
+      --lime-ink: #13200d;
+      --live: #10b981;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-display: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--font-sans); font-size: 15px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .shell {
+      max-width: 600px; min-height: 100vh; min-height: 100dvh;
+      margin: 0 auto; background: var(--bg);
+      display: flex; flex-direction: column;
+      border-inline: 1px solid var(--line);
+    }
+    @media (max-width: 600px) { .shell { border-inline: 0; } }
+
+    .offline-banner {
+      display: none; background: #111; color: #fff; padding: 9px 16px;
+      font-size: 12.5px; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .offline-banner.show { display: flex; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 13px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 9px; background: var(--ink); color: #fff;
+      display: grid; place-items: center; font-family: var(--font-display);
+      font-weight: 800; font-size: 13px; letter-spacing: -0.04em; position: relative;
+    }
+    .brand-mark::after {
+      content: ''; position: absolute; top: 5px; right: 5px;
+      width: 5px; height: 5px; border-radius: 50%; background: var(--lime);
+    }
+    .brand h1 {
+      margin: 0; font-family: var(--font-display); font-size: 16.5px; font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.1;
+    }
+    .brand .sub { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+      border-radius: 999px; border: 1px solid var(--line); background: var(--soft);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #9ca3af; }
+    .dot.live { background: var(--live); }
+    .dot.err { background: var(--danger); }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--line); background: var(--bg);
+      position: sticky; top: 61px; z-index: 25;
+    }
+    .tab-btn {
+      border: 0; background: transparent; padding: 12px 8px;
+      font-family: var(--font-display); font-size: 13px; font-weight: 700;
+      color: var(--muted); border-bottom: 2px solid transparent; transition: 0.15s;
+    }
+    .tab-btn.active { color: var(--ink); border-bottom-color: var(--ink); }
+
+    main { flex: 1; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .pane { display: none; flex-direction: column; gap: 14px; }
+    .pane.active { display: flex; }
+
+    .card {
+      background: var(--bg); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 16px;
+    }
+    .card-title {
+      margin: 0 0 4px; font-family: var(--font-display); font-size: 16px;
+      font-weight: 800; letter-spacing: -0.02em;
+    }
+    .card-desc { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+
+    .bm-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .bm-pill {
+      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--soft); font-size: 12px; font-weight: 600; color: var(--muted);
+    }
+    .bm-pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    textarea, input, select {
+      width: 100%; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+      background: var(--soft); padding: 10px 12px; font-size: 14px; outline: none;
+    }
+    textarea:focus, input:focus, select:focus { border-color: var(--ink); background: #fff; }
+    textarea { min-height: 132px; resize: vertical; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.55; }
+
+    .row { display: flex; gap: 8px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 11px 15px; border-radius: var(--radius-sm); border: 1px solid var(--ink);
+      background: var(--ink); color: #fff; font-weight: 700; font-size: 14px;
+      transition: opacity 0.15s; text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-lime { background: var(--lime); color: var(--lime-ink); border-color: #a6d64b; }
+    .btn-ghost { background: #fff; color: var(--ink); border-color: var(--line-strong); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+
+    .code-box {
+      border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 16px;
+      background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .code-val {
+      font-family: var(--font-mono); font-size: 26px; font-weight: 800;
+      letter-spacing: 0.08em; line-height: 1.1;
+    }
+    .code-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .leg-item {
+      border: 1px solid var(--line); border-radius: var(--radius-sm);
+      padding: 11px 12px; background: #fff; display: flex; flex-direction: column; gap: 6px;
+    }
+    .leg-item.suspended { border-color: #fecaca; background: var(--danger-bg); }
+    .leg-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .leg-match { font-weight: 700; font-size: 13.5px; line-height: 1.3; }
+    .leg-sub { font-size: 11.5px; color: var(--muted); }
+    .leg-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; flex-wrap: wrap; }
+    .odds-badge {
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+      padding: 2px 7px; border-radius: 6px; background: var(--soft); border: 1px solid var(--line);
+    }
+    .tier-badge {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      padding: 2px 6px; border-radius: 5px; background: var(--lime); color: var(--lime-ink);
+    }
+    .tier-badge.t2 { background: #111; color: #fff; }
+    .tag-susp {
+      font-size: 10.5px; font-weight: 700; color: var(--danger);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      border: 1px solid var(--line-strong); background: var(--soft);
+      border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600;
+    }
+    .chip:hover { border-color: var(--ink); background: #fff; }
+    .chip b { font-family: var(--font-mono); margin-left: 4px; }
+
+    .alert {
+      border: 1px solid #fecaca; background: var(--danger-bg); color: var(--danger);
+      border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px; font-weight: 500;
+    }
+    .alert-info { border-color: var(--line-strong); background: var(--soft); color: var(--ink); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(17, 17, 17, 0.45);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 600px; max-height: 82vh; background: #fff;
+      border-radius: 16px 16px 0 0; padding: 18px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .group-title {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--subtle);
+      margin: 8px 0 4px;
+    }
+    .list-col { display: flex; flex-direction: column; gap: 8px; }
+    .muted-center { text-align: center; color: var(--muted); font-size: 13px; padding: 16px 0; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="offline-banner" id="offlineBanner">
+      <span>Connection lost. Check network and retry.</span>
+      <button class="btn btn-lime btn-sm" type="button" onclick="checkHealth()">Retry</button>
+    </div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">PC</div>
+        <div>
+          <h1>ParlayClaw</h1>
+          <div class="sub">Cross-Platform Booker · Slip Editor · DEE BB</div>
+        </div>
+      </div>
+      <div class="status-pill" id="healthPill">
+        <span class="dot" id="healthDot"></span>
+        <span id="healthText">Checking...</span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" id="tabBtn-book" onclick="switchTab('book')">Book</button>
+      <button class="tab-btn" id="tabBtn-import" onclick="switchTab('import')">Import &amp; Edit</button>
+      <button class="tab-btn" id="tabBtn-predict" onclick="switchTab('predict')">Predict</button>
+    </nav>
+
+    <main>
+      <!-- TAB 1: BOOK -->
+      <section class="pane active" id="pane-book">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:4px;">
+            <div class="card-title" style="margin:0;">Paste Slip</div>
+            <button class="btn btn-ghost btn-sm" type="button" onclick="pasteInto('bookInput')">Paste Slip</button>
+          </div>
+          <p class="card-desc">All sports supported. Select target bookmaker, paste picks, and get a live share code.</p>
+          <div class="bm-row" id="bookBmRow">
+            <button class="bm-pill active" type="button" data-bm="sportybet_ng" onclick="setBookTarget('sportybet_ng')">SportyBet NG</button>
+            <button class="bm-pill" type="button" data-bm="msport" onclick="setBookTarget('msport')">MSport NG</button>
+            <button class="bm-pill" type="button" data-bm="bet9ja" onclick="setBookTarget('bet9ja')">Bet9ja NG</button>
+            <button class="bm-pill" type="button" data-bm="betking" onclick="setBookTarget('betking')">BetKing NG</button>
+          </div>
+          <textarea id="bookInput" placeholder="Arsenal vs Chelsea - 1&#10;Alcaraz, Carlos → Alcaraz -3.5&#10;Lakers vs Celtics Over 220.5"></textarea>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn btn-block" id="bookBtn" type="button" onclick="runBooking()">Book Live Code</button>
+            <button class="btn btn-ghost" type="button" onclick="clearBooking()">Clear</button>
+          </div>
+        </div>
+        <div id="bookStatus"></div>
+        <div id="bookResult" class="list-col"></div>
+      </section>
+
+      <!-- TAB 2: IMPORT & EDIT -->
+      <section class="pane" id="pane-import">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:4px;">
+            <div class="card-title" style="margin:0;">Import &amp; Cross-Rebook</div>
+            <button class="btn btn-ghost btn-sm" type="button" onclick="pasteInto('importCodeInput')">Paste Code</button>
+          </div>
+          <p class="card-desc">Import a booking code from Platform A, edit or swap any leg, and rebook onto Platform B.</p>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div class="field">
+              <label for="sourceBmSelect">Source Bookmaker</label>
+              <select id="sourceBmSelect">
+                <option value="sportybet_ng">SportyBet NG</option>
+                <option value="msport">MSport NG</option>
+                <option value="bet9ja">Bet9ja NG</option>
+                <option value="betking">BetKing NG</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="targetBmSelect">Target Bookmaker</label>
+              <select id="targetBmSelect">
+                <option value="sportybet_ng">SportyBet NG</option>
+                <option value="msport">MSport NG</option>
+                <option value="bet9ja">Bet9ja NG</option>
+                <option value="betking">BetKing NG</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <input id="importCodeInput" type="text" placeholder="Enter booking code (e.g. S6UZVF)" style="text-transform:uppercase;font-family:var(--font-mono);font-weight:700;" />
+            <button class="btn" id="importBtn" type="button" onclick="runImport()">Import</button>
+          </div>
+        </div>
+
+        <div id="importStatus"></div>
+
+        <div class="card" id="editorCard" style="display:none;">
+          <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+            <div>
+              <div class="card-title" style="margin:0;">Slip Editor (<span id="editorCount">0</span> legs)</div>
+              <div class="leg-sub">Est. Total Odds: <b id="editorOdds">1.00</b></div>
+            </div>
+            <button class="btn btn-lime btn-sm" id="rebookBtn" type="button" onclick="runRebook()">Rebook Code</button>
+          </div>
+
+          <div id="editorLegs" class="list-col"></div>
+
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);">
+            <label style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;">Add Leg to Slip</label>
+            <div class="row">
+              <input id="addLegInput" type="text" placeholder="e.g. Real Madrid vs Sevilla - Over 2.5" />
+              <button class="btn btn-ghost btn-sm" type="button" onclick="addLegToEditor()">Add</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="rebookResult" class="list-col"></div>
+      </section>
+
+      <!-- TAB 3: PREDICT -->
+      <section class="pane" id="pane-predict">
+        <div class="card">
+          <div class="card-title">AI &amp; Basketball Projection Engine</div>
+          <p class="card-desc">Choose <b>DEE BB (Live)</b> for vig-removed global Basketball projections or <b>Value Filter</b> for all-sports picks.</p>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div class="field">
+              <label for="predictModel">Model</label>
+              <select id="predictModel" onchange="toggleTierRow()">
+                <option value="dee-bb">DEE BB (Live · Basketball)</option>
+                <option value="value-filter">Value Filter (All-Sports)</option>
+              </select>
+            </div>
+            <div class="field" id="tierField">
+              <label for="predictTier">DEE BB Tier Filter</label>
+              <select id="predictTier">
+                <option value="all">All Tiers</option>
+                <option value="tier1">Tier 1 Safe (1.18–1.65)</option>
+                <option value="tier2">Tier 2 Value (1.65–2.40)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div class="field">
+              <label for="predMaxLegs">Max Legs</label>
+              <input id="predMaxLegs" type="number" min="1" max="15" value="6" />
+            </div>
+            <div class="field">
+              <label for="predMinProb">Min Prob</label>
+              <input id="predMinProb" type="number" step="0.02" min="0.30" max="0.95" value="0.55" />
+            </div>
+            <div class="field">
+              <label for="predMaxOdds">Max Odds</label>
+              <input id="predMaxOdds" type="number" step="1" min="2" max="200" value="25" />
+            </div>
+          </div>
+          <button class="btn btn-lime btn-block" id="predictBtn" type="button" onclick="runPredict()">Generate &amp; Book Picks</button>
+        </div>
+
+        <div id="predictStatus"></div>
+        <div id="predictResult" class="list-col"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- LIVE MARKET DRAWER -->
+  <div class="modal-backdrop" id="marketModal" onclick="if(event.target===this) closeMarketModal()">
+    <div class="modal-sheet">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <div class="card-title" id="modalMatchTitle" style="margin:0;">Select Live Market</div>
+          <div class="leg-sub" id="modalMatchSub">Loading active markets...</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="closeMarketModal()">Close</button>
+      </div>
+      <div id="modalBody" class="list-col"></div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      bookTarget: 'sportybet_ng',
+      overrides: [],
+      lastBookResult: null,
+      editorLegs: [],
+      lastPredictPicks: [],
+      modalContext: null,
+      modalGroups: null,
+    };
+
+    const BM_LABELS = {
+      sportybet_ng: 'SportyBet NG',
+      msport: 'MSport NG',
+      bet9ja: 'Bet9ja NG',
+      betking: 'BetKing NG',
+    };
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    // Native Capacitor Clipboard bridge with web fallback
+    async function nativeReadClipboard() {
+      try {
+        if (window.Capacitor?.Plugins?.Clipboard?.read) {
+          const res = await window.Capacitor.Plugins.Clipboard.read();
+          return String(res?.value || '');
+        }
+        if (navigator.clipboard?.readText) {
+          return await navigator.clipboard.readText();
+        }
+      } catch {}
+      return '';
+    }
+
+    async function nativeWriteClipboard(text) {
+      try {
+        if (window.Capacitor?.Plugins?.Clipboard?.write) {
+          await window.Capacitor.Plugins.Clipboard.write({ string: String(text) });
+          return true;
+        }
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(String(text));
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    async function pasteInto(elId) {
+      const txt = await nativeReadClipboard();
+      if (txt) document.getElementById(elId).value = txt.trim();
+    }
+
+    async function copyCode(code, btnEl) {
+      if (!code) return;
+      await nativeWriteClipboard(code);
+      if (btnEl) {
+        const prev = btnEl.textContent;
+        btnEl.textContent = 'Copied!';
+        setTimeout(() => { btnEl.textContent = prev; }, 1200);
+      }
+    }
+
+    async function safeParseResponse(res) {
+      const text = await res.text();
+      try {
+        return { ok: res.ok, status: res.status, data: JSON.parse(text) };
+      } catch {
+        return { ok: false, status: res.status, error: `HTTP ${res.status}: ${text.slice(0, 200)}` };
+      }
+    }
+
+    function sanitizeOverrides(list) {
+      return (list || []).map(o => ({
+        raw: String(o.raw || ''),
+        eventId: String(o.eventId),
+        sport: String(o.sport || 'football'),
+        sportId: String(o.sportId || 'sr:sport:1'),
+        league: String(o.league || 'Live Match'),
+        kickoff: String(o.kickoff || 'Upcoming'),
+        matchName: String(o.matchName || ''),
+        marketId: String(o.marketId),
+        specifier: o.specifier == null ? null : String(o.specifier),
+        outcomeId: String(o.outcomeId),
+        pickLabel: String(o.pickLabel || ''),
+        odds: Number(o.odds) || 1.0,
+      }));
+    }
+
+    function sanitizeLegs(legs) {
+      return (legs || []).map(l => ({
+        id: String(l.id || ''),
+        raw: String(l.raw || ''),
+        sport: String(l.sport || 'football'),
+        sportId: String(l.sportId || 'sr:sport:1'),
+        league: String(l.league || 'Live Match'),
+        kickoff: String(l.kickoff || 'Upcoming'),
+        homeTeam: String(l.homeTeam || ''),
+        awayTeam: String(l.awayTeam || ''),
+        matchName: String(l.matchName || ''),
+        marketType: String(l.marketType || 'CUSTOM'),
+        status: String(l.status || 'active'),
+        lockedSelection: l.lockedSelection ? {
+          bookmaker: String(l.lockedSelection.bookmaker || 'sportybet_ng'),
+          eventId: String(l.lockedSelection.eventId),
+          marketId: String(l.lockedSelection.marketId),
+          marketName: String(l.lockedSelection.marketName || ''),
+          specifier: l.lockedSelection.specifier == null ? null : String(l.lockedSelection.specifier),
+          outcomeId: String(l.lockedSelection.outcomeId),
+          pickLabel: String(l.lockedSelection.pickLabel || ''),
+          odds: Number(l.lockedSelection.odds) || 1.0,
+          isActive: Boolean(l.lockedSelection.isActive !== false),
+        } : undefined,
+      }));
+    }
+
+    function switchTab(name) {
+      ['book', 'import', 'predict'].forEach(t => {
+        document.getElementById('tabBtn-' + t).classList.toggle('active', t === name);
+        document.getElementById('pane-' + t).classList.toggle('active', t === name);
+      });
+    }
+
+    function setBookTarget(bm) {
+      state.bookTarget = bm;
+      document.querySelectorAll('#bookBmRow .bm-pill').forEach(el => {
+        el.classList.toggle('active', el.dataset.bm === bm);
+      });
+    }
+
+    function toggleTierRow() {
+      const m = document.getElementById('predictModel').value;
+      document.getElementById('tierField').style.opacity = m === 'dee-bb' ? '1' : '0.4';
+    }
+
+    async function checkHealth() {
+      const dot = document.getElementById('healthDot');
+      const txt = document.getElementById('healthText');
+      const banner = document.getElementById('offlineBanner');
+      try {
+        const r = await safeParseResponse(await fetch('/api/health'));
+        if (r.ok && r.data?.reachable) {
+          dot.className = 'dot live';
+          txt.textContent = `LIVE · ${r.data.fixtureCount}`;
+          banner.classList.remove('show');
+        } else {
+          dot.className = 'dot err';
+          txt.textContent = 'DEGRADED';
+        }
+      } catch {
+        dot.className = 'dot err';
+        txt.textContent = 'OFFLINE';
+        banner.classList.add('show');
+      }
+    }
+
+    function renderCodeCard(code, totalOdds, count, shareURL, bookmaker) {
+      if (!code) return '';
+      const bmName = BM_LABELS[bookmaker] || 'SportyBet NG';
+      const url = shareURL || (bookmaker === 'msport'
+        ? `https://www.msport.com/ng/web/bookingcode/${encodeURIComponent(code)}`
+        : `https://www.sportybet.com/ng/?shareCode=${encodeURIComponent(code)}`);
+      return `
+        <div class="code-box">
+          <div>
+            <div class="leg-sub">LIVE ${esc(bmName.toUpperCase())} CODE</div>
+            <div class="code-val">${esc(code)}</div>
+            <div class="code-meta">${count} leg${count === 1 ? '' : 's'} · Total Odds <b>${Number(totalOdds || 1).toFixed(2)}</b></div>
+          </div>
+          <div class="row">
+            <button class="btn btn-sm" type="button" onclick="copyCode('${esc(code)}', this)">Copy</button>
+            <a class="btn btn-ghost btn-sm" href="${esc(url)}" target="_blank" rel="noopener">Open</a>
+          </div>
+        </div>`;
+    }
+
+    // ==================== TAB 1: BOOK ====================
+    function clearBooking() {
+      document.getElementById('bookInput').value = '';
+      document.getElementById('bookStatus').innerHTML = '';
+      document.getElementById('bookResult').innerHTML = '';
+      state.overrides = [];
+      state.lastBookResult = null;
+    }
+
+    async function runBooking() {
+      const text = document.getElementById('bookInput').value.trim();
+      const statusEl = document.getElementById('bookStatus');
+      const resEl = document.getElementById('bookResult');
+      const btn = document.getElementById('bookBtn');
+      if (!text && !state.overrides.length) {
+        statusEl.innerHTML = '<div class="alert">Paste at least one match pick first.</div>';
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Booking...';
+      statusEl.innerHTML = '';
+      try {
+        const res = await safeParseResponse(await fetch('/api/book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            targetBookmaker: state.bookTarget,
+            text,
+            overrides: sanitizeOverrides(state.overrides),
+          }),
+        }));
+        if (!res.ok || res.data?.error) {
+          statusEl.innerHTML = `<div class="alert">${esc(res.error || res.data?.error || 'Booking failed')}</div>`;
+          return;
+        }
+        state.lastBookResult = res.data;
+        renderBookResult(res.data, resEl);
+      } catch (e) {
+        statusEl.innerHTML = `<div class="alert">${esc(e?.message || e)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Book Live Code';
+      }
+    }
+
+    function renderBookResult(data, container) {
+      let html = '';
+      if (data.bookingCode) {
+        html += renderCodeCard(data.bookingCode, data.totalOdds, data.honored?.length || 0, data.shareURL, data.bookmaker);
+      }
+      if (data.honored?.length) {
+        html += `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <div class="card-title" style="margin:0;">Honored (${data.honored.length})</div>
+          <button class="btn btn-ghost btn-sm" type="button" onclick="sendHonoredToEditor()">Edit in Slip Editor</button>
+        </div><div class="list-col">`;
+        data.honored.forEach((h, idx) => {
+          html += `
+            <div class="leg-item">
+              <div class="leg-top">
+                <div>
+                  <div class="leg-match">${esc(h.matchName)}</div>
+                  <div class="leg-sub">${esc(h.league)} · ${esc(h.kickoff)}</div>
+                </div>
+                <span class="odds-badge">${Number(h.odds).toFixed(2)}</span>
+              </div>
+              <div class="row" style="justify-content:space-between;">
+                <span class="leg-pick">${esc(h.pickLabel)}</span>
+                <button class="btn btn-ghost btn-sm" type="button" onclick="openMarketDrawerForBook(${idx})">Edit Market</button>
+              </div>
+            </div>`;
+        });
+        html += '</div></div>';
+      }
+      if (data.unresolved?.length) {
+        html += `<div class="card"><div class="card-title">Unresolved (${data.unresolved.length})</div><div class="list-col">`;
+        data.unresolved.forEach((u, uIdx) => {
+          const chipsHtml = (u.availableOptions || []).map((o, oIdx) =>
+            `<button class="chip" type="button" onclick="applyFallbackChip(${uIdx}, ${oIdx})">${esc(o.label)}<b>${Number(o.odds).toFixed(2)}</b></button>`
+          ).join('');
+          const sugHtml = (u.suggestions || []).length
+            ? `<div class="leg-sub" style="margin-top:4px;">Nearby live fixtures: ${u.suggestions.map(esc).join(' · ')}</div>`
+            : '';
+          html += `
+            <div class="leg-item suspended">
+              <div class="leg-match">${esc(u.raw)}</div>
+              <div class="leg-sub" style="color:var(--danger);">${esc(u.reason)}</div>
+              ${sugHtml}
+              ${chipsHtml ? `<div class="chips">${chipsHtml}</div>` : ''}
+            </div>`;
+        });
+        html += '</div></div>';
+      }
+      container.innerHTML = html;
+    }
+
+    function applyFallbackChip(uIdx, oIdx) {
+      const u = state.lastBookResult?.unresolved?.[uIdx];
+      const o = u?.availableOptions?.[oIdx];
+      if (!u || !o || !u.fixture) return;
+      state.overrides = state.overrides.filter(x => x.raw !== u.raw);
+      state.overrides.push({
+        raw: u.raw,
+        eventId: u.fixture.eventId,
+        sport: u.fixture.sport,
+        sportId: u.fixture.sportId,
+        league: u.fixture.league,
+        kickoff: u.fixture.kickoff,
+        matchName: `${u.fixture.homeTeam} vs ${u.fixture.awayTeam}`,
+        marketId: o.marketId,
+        specifier: o.specifier,
+        outcomeId: o.outcomeId,
+        pickLabel: o.label,
+        odds: o.odds,
+      });
+      runBooking();
+    }
+
+    function sendHonoredToEditor() {
+      const honored = state.lastBookResult?.honored || [];
+      if (!honored.length) return;
+      state.editorLegs = honored.map((h, i) => ({
+        id: h.id || `ed_${i}`,
+        raw: h.raw,
+        sport: h.sport,
+        sportId: h.sportId,
+        league: h.league,
+        kickoff: h.kickoff,
+        homeTeam: h.homeTeam || '',
+        awayTeam: h.awayTeam || '',
+        matchName: h.matchName,
+        marketType: 'CUSTOM',
+        status: 'active',
+        lockedSelection: {
+          bookmaker: state.bookTarget,
+          eventId: h.eventId,
+          marketId: h.marketId,
+          marketName: h.marketName || '',
+          specifier: h.specifier,
+          outcomeId: h.outcomeId,
+          pickLabel: h.pickLabel,
+          odds: h.odds,
+          isActive: true,
+        },
+      }));
+      renderEditor();
+      switchTab('import');
+    }
+
+    // ==================== TAB 2: IMPORT & EDIT ====================
+    async function runImport() {
+      const sourceBookmaker = document.getElementById('sourceBmSelect').value;
+      const code = document.getElementById('importCodeInput').value.trim().toUpperCase();
+      const statusEl = document.getElementById('importStatus');
+      const btn = document.getElementById('importBtn');
+      document.getElementById('rebookResult').innerHTML = '';
+      if (!code) {
+        statusEl.innerHTML = '<div class="alert">Enter a booking code first.</div>';
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Decoding...';
+      statusEl.innerHTML = '';
+      try {
+        const res = await safeParseResponse(await fetch('/api/import', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sourceBookmaker, code }),
+        }));
+        if (!res.ok || !res.data?.success) {
+          statusEl.innerHTML = `<div class="alert">${esc(res.error || res.data?.error || 'Could not decode booking code')}</div>`;
+          return;
+        }
+        state.editorLegs = res.data.legs || [];
+        renderEditor();
+        statusEl.innerHTML = `<div class="alert alert-info">Imported <b>${esc(res.data.sourceCode)}</b> from ${esc(BM_LABELS[sourceBookmaker] || sourceBookmaker)} (${state.editorLegs.length} legs). Pick your Target Bookmaker and tap <b>Rebook Code</b>.</div>`;
+      } catch (e) {
+        statusEl.innerHTML = `<div class="alert">${esc(e?.message || e)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Import';
+      }
+    }
+
+    function renderEditor() {
+      const card = document.getElementById('editorCard');
+      const listEl = document.getElementById('editorLegs');
+      const legs = state.editorLegs;
+      card.style.display = legs.length ? 'block' : 'none';
+      document.getElementById('editorCount').textContent = String(legs.length);
+
+      let totalOdds = 1;
+      legs.forEach(l => {
+        if (l.lockedSelection?.odds && l.status !== 'suspended') {
+          totalOdds *= Number(l.lockedSelection.odds) || 1;
+        }
+      });
+      document.getElementById('editorOdds').textContent = totalOdds.toFixed(2);
+
+      listEl.innerHTML = legs.map((l, idx) => {
+        const ls = l.lockedSelection;
+        const isSusp = l.status === 'suspended' || (ls && ls.isActive === false);
+        const canEditMarket = Boolean(ls?.eventId || l.sourceEventId);
+        return `
+          <div class="leg-item ${isSusp ? 'suspended' : ''}">
+            <div class="leg-top">
+              <div>
+                <div class="leg-match">${esc(l.matchName || l.raw)}</div>
+                <div class="leg-sub">${esc(l.league || l.sport)} · ${esc(l.kickoff || 'Upcoming')}</div>
+              </div>
+              <span class="odds-badge">${ls ? Number(ls.odds).toFixed(2) : 'NEW'}</span>
+            </div>
+            <div class="row" style="justify-content:space-between;flex-wrap:wrap;">
+              <div class="leg-pick">
+                <span>${esc(ls ? ls.pickLabel : l.raw)}</span>
+                ${isSusp ? '<span class="tag-susp">Suspended</span>' : ''}
+              </div>
+              <div class="row">
+                ${canEditMarket ? `<button class="btn btn-ghost btn-sm" type="button" onclick="openMarketDrawerForEditor(${idx})">Edit Market</button>` : ''}
+                <button class="btn btn-danger btn-sm" type="button" onclick="removeEditorLeg(${idx})">Delete</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function removeEditorLeg(idx) {
+      state.editorLegs.splice(idx, 1);
+      renderEditor();
+    }
+
+    function addLegToEditor() {
+      const inp = document.getElementById('addLegInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      state.editorLegs.push({
+        id: 'new_' + Date.now(),
+        raw: val,
+        sport: 'football',
+        sportId: 'sr:sport:1',
+        league: 'Pending Resolution',
+        kickoff: 'Upcoming',
+        homeTeam: '',
+        awayTeam: '',
+        matchName: val,
+        marketType: 'CUSTOM',
+        status: 'unresolved',
+      });
+      inp.value = '';
+      renderEditor();
+    }
+
+    async function runRebook() {
+      const btn = document.getElementById('rebookBtn');
+      const resEl = document.getElementById('rebookResult');
+      const statusEl = document.getElementById('importStatus');
+      const targetBookmaker = document.getElementById('targetBmSelect').value;
+      if (!state.editorLegs.length) return;
+      btn.disabled = true;
+      btn.textContent = 'Rebooking...';
+      try {
+        const res = await safeParseResponse(await fetch('/api/book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            targetBookmaker,
+            legs: sanitizeLegs(state.editorLegs),
+          }),
+        }));
+        if (!res.ok || res.data?.error) {
+          statusEl.innerHTML = `<div class="alert">${esc(res.error || res.data?.error || 'Rebook failed')}</div>`;
+          return;
+        }
+        let html = renderCodeCard(res.data.bookingCode, res.data.totalOdds, res.data.honored?.length || 0, res.data.shareURL, res.data.bookmaker);
+        if (res.data.unresolved?.length) {
+          html += `<div class="alert">${res.data.unresolved.length} leg(s) unresolved on ${esc(BM_LABELS[targetBookmaker] || targetBookmaker)}: ${res.data.unresolved.map(u => esc(u.raw + ' (' + u.reason + ')')).join('; ')}</div>`;
+        }
+        resEl.innerHTML = html;
+      } catch (e) {
+        statusEl.innerHTML = `<div class="alert">${esc(e?.message || e)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Rebook Code';
+      }
+    }
+
+    // ==================== LIVE MARKET DRAWER ====================
+    async function openMarketDrawer(ctx) {
+      state.modalContext = ctx;
+      const bm = ctx.bookmaker || 'sportybet_ng';
+      document.getElementById('modalMatchTitle').textContent = ctx.matchName || 'Select Live Market';
+      document.getElementById('modalMatchSub').textContent = `Loading active ${BM_LABELS[bm] || bm} markets...`;
+      document.getElementById('modalBody').innerHTML = '<div class="muted-center">Fetching live odds...</div>';
+      document.getElementById('marketModal').classList.add('open');
+
+      try {
+        const res = await safeParseResponse(
+          await fetch(`/api/markets?bookmaker=${encodeURIComponent(bm)}&eventId=${encodeURIComponent(ctx.eventId)}`)
+        );
+        if (!res.ok || !res.data?.groups) {
+          document.getElementById('modalBody').innerHTML = `<div class="alert">${esc(res.error || 'Could not load markets')}</div>`;
+          return;
+        }
+        const groups = res.data.groups;
+        document.getElementById('modalMatchSub').textContent = `${res.data.totalOptions || 0} active options available`;
+        let html = '';
+        Object.keys(groups).forEach(gName => {
+          const opts = groups[gName] || [];
+          if (!opts.length) return;
+          html += `<div class="group-title">${esc(gName)}</div><div class="chips">`;
+          opts.forEach((o, i) => {
+            html += `<button class="chip" type="button" onclick="selectDrawerOption('${esc(gName)}', ${i})">${esc(o.label)}<b>${Number(o.odds).toFixed(2)}</b></button>`;
+          });
+          html += '</div>';
+        });
+        state.modalGroups = groups;
+        document.getElementById('modalBody').innerHTML = html || '<div class="muted-center">No active markets currently listed for this event.</div>';
+      } catch (e) {
+        document.getElementById('modalBody').innerHTML = `<div class="alert">${esc(e?.message || e)}</div>`;
+      }
+    }
+
+    function openMarketDrawerForEditor(idx) {
+      const l = state.editorLegs[idx];
+      const eventId = l?.lockedSelection?.eventId || l?.sourceEventId;
+      if (!eventId) return;
+      openMarketDrawer({ mode: 'editor', legIndex: idx, eventId, matchName: l.matchName, bookmaker: 'sportybet_ng' });
+    }
+
+    function openMarketDrawerForBook(idx) {
+      const h = state.lastBookResult?.honored?.[idx];
+      if (!h) return;
+      openMarketDrawer({
+        mode: 'book',
+        raw: h.raw,
+        eventId: h.eventId,
+        matchName: h.matchName,
+        sport: h.sport,
+        sportId: h.sportId,
+        league: h.league,
+        kickoff: h.kickoff,
+        bookmaker: state.bookTarget,
+      });
+    }
+
+    function selectDrawerOption(groupName, optIndex) {
+      const opt = state.modalGroups?.[groupName]?.[optIndex];
+      const ctx = state.modalContext;
+      if (!opt || !ctx) return;
+
+      if (ctx.mode === 'editor') {
+        const leg = state.editorLegs[ctx.legIndex];
+        if (leg) {
+          leg.status = 'active';
+          leg.lockedSelection = {
+            bookmaker: 'sportybet_ng',
+            eventId: ctx.eventId,
+            marketId: opt.marketId,
+            marketName: opt.marketName,
+            specifier: opt.specifier,
+            outcomeId: opt.outcomeId,
+            pickLabel: opt.label,
+            odds: opt.odds,
+            isActive: true,
+          };
+          renderEditor();
+        }
+        closeMarketModal();
+      } else if (ctx.mode === 'book') {
+        state.overrides = state.overrides.filter(x => x.raw !== ctx.raw);
+        state.overrides.push({
+          raw: ctx.raw,
+          eventId: ctx.eventId,
+          sport: ctx.sport,
+          sportId: ctx.sportId,
+          league: ctx.league,
+          kickoff: ctx.kickoff,
+          matchName: ctx.matchName,
+          marketId: opt.marketId,
+          specifier: opt.specifier,
+          outcomeId: opt.outcomeId,
+          pickLabel: opt.label,
+          odds: opt.odds,
+        });
+        closeMarketModal();
+        runBooking();
+      }
+    }
+
+    function closeMarketModal() {
+      document.getElementById('marketModal').classList.remove('open');
+    }
+
+    // ==================== TAB 3: PREDICT ====================
+    async function runPredict() {
+      const btn = document.getElementById('predictBtn');
+      const statusEl = document.getElementById('predictStatus');
+      const resEl = document.getElementById('predictResult');
+      const model = document.getElementById('predictModel').value;
+      const tier = document.getElementById('predictTier').value;
+      const maxLegs = Number(document.getElementById('predMaxLegs').value) || 6;
+      const minProb = Number(document.getElementById('predMinProb').value) || 0.55;
+      const maxOdds = Number(document.getElementById('predMaxOdds').value) || 25;
+
+      btn.disabled = true;
+      btn.textContent = 'Scanning Live Markets...';
+      statusEl.innerHTML = '';
+      resEl.innerHTML = '';
+
+      try {
+        const res = await safeParseResponse(await fetch('/api/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model, tier, maxLegs, minProb, maxOdds, targetBookmaker: 'sportybet_ng', autoBook: true }),
+        }));
+        if (!res.ok || !res.data?.success) {
+          statusEl.innerHTML = `<div class="alert alert-info">${esc(res.error || res.data?.message || res.data?.error || 'No picks generated')}</div>`;
+          return;
+        }
+        const d = res.data;
+        state.lastPredictPicks = d.picks || [];
+        let html = renderCodeCard(d.bookingCode, d.totalOdds, state.lastPredictPicks.length, d.shareURL, 'sportybet_ng');
+        html += `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <div class="card-title" style="margin:0;">Ranked Picks (${state.lastPredictPicks.length})</div>
+          <button class="btn btn-ghost btn-sm" type="button" onclick="sendPredictToEditor()">Send to Slip Editor</button>
+        </div><div class="list-col">`;
+        state.lastPredictPicks.forEach(p => {
+          const tierHtml = p.tierLabel
+            ? `<span class="tier-badge ${p.tier === 'tier2' ? 't2' : ''}">${esc(p.tierLabel)}</span>`
+            : '';
+          const probPct = Math.round((p.fairProbability || p.probability || 0) * 100);
+          const evTxt = p.evRatio ? ` · EV ${Number(p.evRatio).toFixed(2)}` : '';
+          html += `
+            <div class="leg-item">
+              <div class="leg-top">
+                <div>
+                  <div class="leg-match">${esc(p.matchName)}</div>
+                  <div class="leg-sub">${esc(p.sport.toUpperCase())} · ${esc(p.league)} · p=${probPct}%${evTxt}</div>
+                </div>
+                <span class="odds-badge">${Number(p.odds).toFixed(2)}</span>
+              </div>
+              <div class="leg-pick">${tierHtml}<span>${esc(p.lockedSelection?.pickLabel || p.raw)}</span></div>
+            </div>`;
+        });
+        html += '</div></div>';
+        resEl.innerHTML = html;
+      } catch (e) {
+        statusEl.innerHTML = `<div class="alert">${esc(e?.message || e)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generate & Book Picks';
+      }
+    }
+
+    function sendPredictToEditor() {
+      if (!state.lastPredictPicks.length) return;
+      state.editorLegs = sanitizeLegs(state.lastPredictPicks);
+      renderEditor();
+      switchTab('import');
+    }
+
+    window.addEventListener('offline', () => document.getElementById('offlineBanner').classList.add('show'));
+    window.addEventListener('online', () => { document.getElementById('offlineBanner').classList.remove('show'); checkHealth(); });
+
+    (function init() {
+      const qs = new URLSearchParams(window.location.search);
+      const tabParam = qs.get('tab');
+      if (tabParam && ['book', 'import', 'predict'].includes(tabParam)) {
+        switchTab(tabParam);
+      } else if (window.location.hostname.startsWith('picks.')) {
+        switchTab('predict');
+      }
+      toggleTierRow();
+      checkHealth();
+    })();
+  </script>
+</body>
+</html>

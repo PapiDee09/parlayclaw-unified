@@ -1,0 +1,9 @@
+{
+  "name": "parlayclaw-unified",
+  "version": "4.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --format=esm --target=es2022 --loader:.html=text --outfile=dist/worker.js"
+  }
+}

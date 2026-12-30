@@ -1,0 +1,32 @@
+name: Build ParlayClaw iOS IPA (Unsigned / AltStore)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install & Sync Capacitor iOS
+        working-directory: mobile
+        run: |
+          npm ci || npm install
+          npx cap sync ios
+      - name: Build Unsigned iOS Archive & Package IPA
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath build clean build
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r ParlayClaw-unsigned.ipa Payload
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ParlayClaw-iOS-IPA
+          path: mobile/ios/App/ParlayClaw-unsigned.ipa
