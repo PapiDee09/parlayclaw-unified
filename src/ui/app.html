@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>ParlayClaw — Universal Parlay Booker &amp; Slip Editor</title>
-  <meta name="description" content="Cross-platform all-sports parlay booker, booking code Import/Edit/Rebook Slip Editor, and DEE BB Basketball Analytics by Rare Space." />
+  <title>ParlayClaw</title>
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -15,23 +14,21 @@
   <link rel="apple-touch-icon" href="/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #ffffff;
-      --soft: #f7f8f7;
-      --ink: #111111;
-      --muted: #5b635e;
-      --subtle: #838b86;
-      --line: #e5e8e6;
-      --line-strong: #cdd3cf;
-      --lime: #c7f36b;
-      --lime-ink: #13200d;
+      --soft: #f7f7f7;
+      --ink: #000000;
+      --muted: #595959;
+      --subtle: #888888;
+      --line: #e8e8e8;
+      --line-strong: #d0d0d0;
       --live: #10b981;
       --danger: #dc2626;
       --danger-bg: #fef2f2;
-      --radius: 12px;
-      --radius-sm: 8px;
+      --radius: 10px;
+      --radius-sm: 7px;
       --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-display: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -39,199 +36,205 @@
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0; background: var(--bg); color: var(--ink);
-      font-family: var(--font-sans); font-size: 15px; line-height: 1.5;
+      font-family: var(--font-sans); font-size: 14.5px; line-height: 1.45;
       -webkit-font-smoothing: antialiased;
     }
     button, input, select, textarea { font: inherit; color: inherit; }
     button { cursor: pointer; }
     .shell {
-      max-width: 600px; min-height: 100vh; min-height: 100dvh;
+      max-width: 580px; min-height: 100vh; min-height: 100dvh;
       margin: 0 auto; background: var(--bg);
       display: flex; flex-direction: column;
       border-inline: 1px solid var(--line);
     }
-    @media (max-width: 600px) { .shell { border-inline: 0; } }
+    @media (max-width: 580px) { .shell { border-inline: 0; } }
 
     .offline-banner {
-      display: none; background: #111; color: #fff; padding: 9px 16px;
-      font-size: 12.5px; align-items: center; justify-content: space-between; gap: 10px;
+      display: none; background: #000; color: #fff; padding: 8px 14px;
+      font-size: 12px; align-items: center; justify-content: space-between; gap: 8px;
     }
     .offline-banner.show { display: flex; }
 
     .topbar {
       position: sticky; top: 0; z-index: 30;
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
-      padding: 13px 18px;
+      padding: 11px 16px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-mark {
-      width: 34px; height: 34px; border-radius: 9px; background: var(--ink); color: #fff;
-      display: grid; place-items: center; font-family: var(--font-display);
-      font-weight: 800; font-size: 13px; letter-spacing: -0.04em; position: relative;
-    }
-    .brand-mark::after {
-      content: ''; position: absolute; top: 5px; right: 5px;
-      width: 5px; height: 5px; border-radius: 50%; background: var(--lime);
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand-logo {
+      width: 28px; height: 28px; border-radius: 7px; display: block; object-fit: contain;
     }
     .brand h1 {
-      margin: 0; font-family: var(--font-display); font-size: 16.5px; font-weight: 800;
-      letter-spacing: -0.03em; line-height: 1.1;
+      margin: 0; font-family: var(--font-display); font-size: 16px; font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1;
     }
-    .brand .sub { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
     .status-pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px;
       border-radius: 999px; border: 1px solid var(--line); background: var(--soft);
       font-family: var(--font-mono); font-size: 11px; font-weight: 600;
     }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: #9ca3af; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: #9ca3af; }
     .dot.live { background: var(--live); }
     .dot.err { background: var(--danger); }
 
     .tabs {
       display: grid; grid-template-columns: repeat(3, 1fr);
       border-bottom: 1px solid var(--line); background: var(--bg);
-      position: sticky; top: 61px; z-index: 25;
+      position: sticky; top: 51px; z-index: 25;
     }
     .tab-btn {
-      border: 0; background: transparent; padding: 12px 8px;
+      border: 0; background: transparent; padding: 11px 6px;
       font-family: var(--font-display); font-size: 13px; font-weight: 700;
-      color: var(--muted); border-bottom: 2px solid transparent; transition: 0.15s;
+      color: var(--muted); border-bottom: 2px solid transparent;
     }
     .tab-btn.active { color: var(--ink); border-bottom-color: var(--ink); }
 
-    main { flex: 1; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-    .pane { display: none; flex-direction: column; gap: 14px; }
+    main { flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .pane { display: none; flex-direction: column; gap: 12px; }
     .pane.active { display: flex; }
 
     .card {
       background: var(--bg); border: 1px solid var(--line);
-      border-radius: var(--radius); padding: 16px;
+      border-radius: var(--radius); padding: 13px;
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 10px;
     }
     .card-title {
-      margin: 0 0 4px; font-family: var(--font-display); font-size: 16px;
+      margin: 0; font-family: var(--font-display); font-size: 14px;
       font-weight: 800; letter-spacing: -0.02em;
     }
-    .card-desc { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
 
-    .bm-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .bm-pill {
-      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line);
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .pill {
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line);
       background: var(--soft); font-size: 12px; font-weight: 600; color: var(--muted);
     }
-    .bm-pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
 
     textarea, input, select {
       width: 100%; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
-      background: var(--soft); padding: 10px 12px; font-size: 14px; outline: none;
+      background: var(--soft); padding: 9px 11px; font-size: 13.5px; outline: none;
     }
     textarea:focus, input:focus, select:focus { border-color: var(--ink); background: #fff; }
-    textarea { min-height: 132px; resize: vertical; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.55; }
+    textarea { min-height: 118px; resize: vertical; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; }
 
     .row { display: flex; gap: 8px; align-items: center; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .field label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.03em; }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 11px 15px; border-radius: var(--radius-sm); border: 1px solid var(--ink);
-      background: var(--ink); color: #fff; font-weight: 700; font-size: 14px;
-      transition: opacity 0.15s; text-decoration: none;
+      padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--ink);
+      background: var(--ink); color: #fff; font-weight: 700; font-size: 13.5px;
+      text-decoration: none; white-space: nowrap;
     }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-block { width: 100%; }
-    .btn-lime { background: var(--lime); color: var(--lime-ink); border-color: #a6d64b; }
     .btn-ghost { background: #fff; color: var(--ink); border-color: var(--line-strong); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 6px; }
     .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
 
     .code-box {
-      border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 16px;
-      background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 13px;
+      background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .code-val {
-      font-family: var(--font-mono); font-size: 26px; font-weight: 800;
+      font-family: var(--font-mono); font-size: 24px; font-weight: 800;
       letter-spacing: 0.08em; line-height: 1.1;
     }
-    .code-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .code-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
     .leg-item {
       border: 1px solid var(--line); border-radius: var(--radius-sm);
-      padding: 11px 12px; background: #fff; display: flex; flex-direction: column; gap: 6px;
+      padding: 10px 11px; background: #fff; display: flex; flex-direction: column; gap: 5px;
     }
     .leg-item.suspended { border-color: #fecaca; background: var(--danger-bg); }
     .leg-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-    .leg-match { font-weight: 700; font-size: 13.5px; line-height: 1.3; }
+    .leg-match { font-weight: 700; font-size: 13.5px; line-height: 1.25; }
     .leg-sub { font-size: 11.5px; color: var(--muted); }
     .leg-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; flex-wrap: wrap; }
     .odds-badge {
       font-family: var(--font-mono); font-size: 12px; font-weight: 700;
-      padding: 2px 7px; border-radius: 6px; background: var(--soft); border: 1px solid var(--line);
+      padding: 2px 7px; border-radius: 5px; background: var(--soft); border: 1px solid var(--line);
     }
     .tier-badge {
-      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
-      padding: 2px 6px; border-radius: 5px; background: var(--lime); color: var(--lime-ink);
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+      padding: 2px 6px; border-radius: 4px; background: var(--soft); border: 1px solid var(--line-strong); color: var(--ink);
     }
-    .tier-badge.t2 { background: #111; color: #fff; }
+    .tier-badge.t2 { background: #000; color: #fff; border-color: #000; }
     .tag-susp {
-      font-size: 10.5px; font-weight: 700; color: var(--danger);
+      font-size: 10px; font-weight: 700; color: var(--danger);
       text-transform: uppercase; letter-spacing: 0.04em;
     }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .chip {
       border: 1px solid var(--line-strong); background: var(--soft);
-      border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600;
+      border-radius: 999px; padding: 4px 9px; font-size: 12px; font-weight: 600;
     }
     .chip:hover { border-color: var(--ink); background: #fff; }
     .chip b { font-family: var(--font-mono); margin-left: 4px; }
 
     .alert {
       border: 1px solid #fecaca; background: var(--danger-bg); color: var(--danger);
-      border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px; font-weight: 500;
+      border-radius: var(--radius-sm); padding: 9px 11px; font-size: 12.5px; font-weight: 500;
     }
     .alert-info { border-color: var(--line-strong); background: var(--soft); color: var(--ink); }
 
+    details.slate {
+      border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; background: var(--soft);
+    }
+    details.slate summary {
+      cursor: pointer; font-size: 12.5px; font-weight: 700; list-style: none;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .slate-list {
+      margin-top: 8px; display: flex; flex-direction: column; gap: 4px;
+      max-height: 180px; overflow-y: auto; font-size: 12px;
+    }
+    .slate-row { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--line); }
+    .slate-row:last-child { border-bottom: 0; }
+
     .modal-backdrop {
-      position: fixed; inset: 0; z-index: 50; background: rgba(17, 17, 17, 0.45);
+      position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.45);
       display: none; align-items: flex-end; justify-content: center;
     }
     .modal-backdrop.open { display: flex; }
     .modal-sheet {
-      width: 100%; max-width: 600px; max-height: 82vh; background: #fff;
-      border-radius: 16px 16px 0 0; padding: 18px; overflow-y: auto;
-      display: flex; flex-direction: column; gap: 12px;
+      width: 100%; max-width: 580px; max-height: 82vh; background: #fff;
+      border-radius: 14px 14px 0 0; padding: 16px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 10px;
     }
     .group-title {
-      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
       text-transform: uppercase; letter-spacing: 0.06em; color: var(--subtle);
-      margin: 8px 0 4px;
+      margin: 6px 0 3px;
     }
     .list-col { display: flex; flex-direction: column; gap: 8px; }
-    .muted-center { text-align: center; color: var(--muted); font-size: 13px; padding: 16px 0; }
+    .muted-center { text-align: center; color: var(--muted); font-size: 12.5px; padding: 14px 0; }
   </style>
 </head>
 <body>
   <div class="shell">
     <div class="offline-banner" id="offlineBanner">
-      <span>Connection lost. Check network and retry.</span>
-      <button class="btn btn-lime btn-sm" type="button" onclick="checkHealth()">Retry</button>
+      <span>Offline</span>
+      <button class="btn btn-ghost btn-sm" type="button" onclick="checkHealth()">Retry</button>
     </div>
 
     <header class="topbar">
       <div class="brand">
-        <div class="brand-mark">PC</div>
-        <div>
-          <h1>ParlayClaw</h1>
-          <div class="sub">Cross-Platform Booker · Slip Editor · DEE BB</div>
-        </div>
+        <img id="brandLogo" class="brand-logo" src="/icon.svg" alt="ParlayClaw" />
+        <h1>ParlayClaw</h1>
       </div>
       <div class="status-pill" id="healthPill">
         <span class="dot" id="healthDot"></span>
-        <span id="healthText">Checking...</span>
+        <span id="healthText">...</span>
       </div>
     </header>
 
@@ -245,20 +248,19 @@
       <!-- TAB 1: BOOK -->
       <section class="pane active" id="pane-book">
         <div class="card">
-          <div class="row" style="justify-content:space-between;margin-bottom:4px;">
-            <div class="card-title" style="margin:0;">Paste Slip</div>
-            <button class="btn btn-ghost btn-sm" type="button" onclick="pasteInto('bookInput')">Paste Slip</button>
+          <div class="card-head">
+            <div class="card-title">Slip</div>
+            <button class="btn btn-ghost btn-sm" type="button" onclick="pasteInto('bookInput')">Paste</button>
           </div>
-          <p class="card-desc">All sports supported. Select target bookmaker, paste picks, and get a live share code.</p>
-          <div class="bm-row" id="bookBmRow">
-            <button class="bm-pill active" type="button" data-bm="sportybet_ng" onclick="setBookTarget('sportybet_ng')">SportyBet NG</button>
-            <button class="bm-pill" type="button" data-bm="msport" onclick="setBookTarget('msport')">MSport NG</button>
-            <button class="bm-pill" type="button" data-bm="bet9ja" onclick="setBookTarget('bet9ja')">Bet9ja NG</button>
-            <button class="bm-pill" type="button" data-bm="betking" onclick="setBookTarget('betking')">BetKing NG</button>
+          <div class="pill-row" id="bookBmRow">
+            <button class="pill active" type="button" data-bm="sportybet_ng" onclick="setBookTarget('sportybet_ng')">SportyBet</button>
+            <button class="pill" type="button" data-bm="msport" onclick="setBookTarget('msport')">MSport</button>
+            <button class="pill" type="button" data-bm="bet9ja" onclick="setBookTarget('bet9ja')">Bet9ja</button>
+            <button class="pill" type="button" data-bm="betking" onclick="setBookTarget('betking')">BetKing</button>
           </div>
           <textarea id="bookInput" placeholder="Arsenal vs Chelsea - 1&#10;Alcaraz, Carlos → Alcaraz -3.5&#10;Lakers vs Celtics Over 220.5"></textarea>
           <div class="row" style="margin-top:10px;">
-            <button class="btn btn-block" id="bookBtn" type="button" onclick="runBooking()">Book Live Code</button>
+            <button class="btn btn-block" id="bookBtn" type="button" onclick="runBooking()">Book</button>
             <button class="btn btn-ghost" type="button" onclick="clearBooking()">Clear</button>
           </div>
         </div>
@@ -269,14 +271,13 @@
       <!-- TAB 2: IMPORT & EDIT -->
       <section class="pane" id="pane-import">
         <div class="card">
-          <div class="row" style="justify-content:space-between;margin-bottom:4px;">
-            <div class="card-title" style="margin:0;">Import &amp; Cross-Rebook</div>
-            <button class="btn btn-ghost btn-sm" type="button" onclick="pasteInto('importCodeInput')">Paste Code</button>
+          <div class="card-head">
+            <div class="card-title">Import Code</div>
+            <button class="btn btn-ghost btn-sm" type="button" onclick="pasteInto('importCodeInput')">Paste</button>
           </div>
-          <p class="card-desc">Import a booking code from Platform A, edit or swap any leg, and rebook onto Platform B.</p>
-          <div class="grid-2" style="margin-bottom:10px;">
+          <div class="grid-2" style="margin-bottom:8px;">
             <div class="field">
-              <label for="sourceBmSelect">Source Bookmaker</label>
+              <label for="sourceBmSelect">From</label>
               <select id="sourceBmSelect">
                 <option value="sportybet_ng">SportyBet NG</option>
                 <option value="msport">MSport NG</option>
@@ -285,7 +286,7 @@
               </select>
             </div>
             <div class="field">
-              <label for="targetBmSelect">Target Bookmaker</label>
+              <label for="targetBmSelect">To</label>
               <select id="targetBmSelect">
                 <option value="sportybet_ng">SportyBet NG</option>
                 <option value="msport">MSport NG</option>
@@ -295,7 +296,7 @@
             </div>
           </div>
           <div class="row">
-            <input id="importCodeInput" type="text" placeholder="Enter booking code (e.g. S6UZVF)" style="text-transform:uppercase;font-family:var(--font-mono);font-weight:700;" />
+            <input id="importCodeInput" type="text" placeholder="Booking code" style="text-transform:uppercase;font-family:var(--font-mono);font-weight:700;" />
             <button class="btn" id="importBtn" type="button" onclick="runImport()">Import</button>
           </div>
         </div>
@@ -303,22 +304,17 @@
         <div id="importStatus"></div>
 
         <div class="card" id="editorCard" style="display:none;">
-          <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+          <div class="card-head">
             <div>
-              <div class="card-title" style="margin:0;">Slip Editor (<span id="editorCount">0</span> legs)</div>
-              <div class="leg-sub">Est. Total Odds: <b id="editorOdds">1.00</b></div>
+              <div class="card-title">Slip (<span id="editorCount">0</span>)</div>
+              <div class="leg-sub">Odds <b id="editorOdds">1.00</b></div>
             </div>
-            <button class="btn btn-lime btn-sm" id="rebookBtn" type="button" onclick="runRebook()">Rebook Code</button>
+            <button class="btn btn-sm" id="rebookBtn" type="button" onclick="runRebook()">Rebook</button>
           </div>
-
           <div id="editorLegs" class="list-col"></div>
-
-          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);">
-            <label style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;">Add Leg to Slip</label>
-            <div class="row">
-              <input id="addLegInput" type="text" placeholder="e.g. Real Madrid vs Sevilla - Over 2.5" />
-              <button class="btn btn-ghost btn-sm" type="button" onclick="addLegToEditor()">Add</button>
-            </div>
+          <div class="row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);">
+            <input id="addLegInput" type="text" placeholder="Add match pick..." />
+            <button class="btn btn-ghost btn-sm" type="button" onclick="addLegToEditor()">Add</button>
           </div>
         </div>
 
@@ -328,40 +324,75 @@
       <!-- TAB 3: PREDICT -->
       <section class="pane" id="pane-predict">
         <div class="card">
-          <div class="card-title">AI &amp; Basketball Projection Engine</div>
-          <p class="card-desc">Choose <b>DEE BB (Live)</b> for vig-removed global Basketball projections or <b>Value Filter</b> for all-sports picks.</p>
-          <div class="grid-2" style="margin-bottom:10px;">
+          <div class="card-head">
+            <div class="card-title">Target Odds</div>
+            <button class="btn btn-ghost btn-sm" id="resetPoolBtn" type="button" onclick="resetSeenPool()">Reset Pool</button>
+          </div>
+
+          <div class="row" style="margin-bottom:8px;">
+            <input id="predTargetOdds" type="number" step="0.5" min="1.2" max="500" value="5" placeholder="Target odds (e.g. 5)" style="font-family:var(--font-mono);font-weight:700;" />
+            <button class="pill" type="button" onclick="setTargetPreset(2.5)">2.5x</button>
+            <button class="pill" type="button" onclick="setTargetPreset(5)">5x</button>
+            <button class="pill" type="button" onclick="setTargetPreset(10)">10x</button>
+            <button class="pill" type="button" onclick="setTargetPreset(25)">25x</button>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:8px;">
             <div class="field">
               <label for="predictModel">Model</label>
-              <select id="predictModel" onchange="toggleTierRow()">
-                <option value="dee-bb">DEE BB (Live · Basketball)</option>
-                <option value="value-filter">Value Filter (All-Sports)</option>
+              <select id="predictModel" onchange="syncPredictControls()">
+                <option value="value-filter">Value Filter</option>
+                <option value="dee-bb">DEE BB</option>
               </select>
             </div>
-            <div class="field" id="tierField">
-              <label for="predictTier">DEE BB Tier Filter</label>
-              <select id="predictTier">
-                <option value="all">All Tiers</option>
-                <option value="tier1">Tier 1 Safe (1.18–1.65)</option>
-                <option value="tier2">Tier 2 Value (1.65–2.40)</option>
+            <div class="field">
+              <label for="predictHub">Hub</label>
+              <select id="predictHub">
+                <option value="sportybet_ng">SportyBet NG</option>
+                <option value="msport">MSport NG</option>
+                <option value="bet9ja">Bet9ja NG</option>
               </select>
             </div>
           </div>
-          <div class="grid-3" style="margin-bottom:12px;">
+
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div class="field" id="sportField">
+              <label for="predictSport">Sport</label>
+              <select id="predictSport">
+                <option value="all">All</option>
+                <option value="football">Football</option>
+                <option value="basketball">Basketball</option>
+                <option value="tennis">Tennis</option>
+                <option value="table_tennis">Table Tennis</option>
+              </select>
+            </div>
+            <div class="field" id="tierField" style="display:none;">
+              <label for="predictTier">Tier</label>
+              <select id="predictTier">
+                <option value="all">All</option>
+                <option value="tier1">Tier 1</option>
+                <option value="tier2">Tier 2</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="predictMarket">Markets</label>
+              <select id="predictMarket">
+                <option value="all">All</option>
+                <option value="ml">ML / 1X2</option>
+                <option value="totals">Totals</option>
+                <option value="spread">Spreads</option>
+                <option value="team_totals">Team Totals</option>
+                <option value="gg_ng">GG / NG</option>
+                <option value="dc">Double Chance</option>
+              </select>
+            </div>
             <div class="field">
               <label for="predMaxLegs">Max Legs</label>
-              <input id="predMaxLegs" type="number" min="1" max="15" value="6" />
-            </div>
-            <div class="field">
-              <label for="predMinProb">Min Prob</label>
-              <input id="predMinProb" type="number" step="0.02" min="0.30" max="0.95" value="0.55" />
-            </div>
-            <div class="field">
-              <label for="predMaxOdds">Max Odds</label>
-              <input id="predMaxOdds" type="number" step="1" min="2" max="200" value="25" />
+              <input id="predMaxLegs" type="number" min="1" max="15" placeholder="Auto" />
             </div>
           </div>
-          <button class="btn btn-lime btn-block" id="predictBtn" type="button" onclick="runPredict()">Generate &amp; Book Picks</button>
+
+          <button class="btn btn-block" id="predictBtn" type="button" onclick="runPredict()">Generate</button>
         </div>
 
         <div id="predictStatus"></div>
@@ -375,8 +406,8 @@
     <div class="modal-sheet">
       <div class="row" style="justify-content:space-between;">
         <div>
-          <div class="card-title" id="modalMatchTitle" style="margin:0;">Select Live Market</div>
-          <div class="leg-sub" id="modalMatchSub">Loading active markets...</div>
+          <div class="card-title" id="modalMatchTitle">Markets</div>
+          <div class="leg-sub" id="modalMatchSub">Loading...</div>
         </div>
         <button class="btn btn-ghost btn-sm" type="button" onclick="closeMarketModal()">Close</button>
       </div>
@@ -385,12 +416,16 @@
   </div>
 
   <script>
+    // Swap this 1 line to use any custom PNG/SVG logo URL
+    const BRAND_LOGO_URL = '/icon.svg';
+
     const state = {
       bookTarget: 'sportybet_ng',
       overrides: [],
       lastBookResult: null,
       editorLegs: [],
       lastPredictPicks: [],
+      seenEventIds: new Set(),
       modalContext: null,
       modalGroups: null,
     };
@@ -406,16 +441,13 @@
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
 
-    // Native Capacitor Clipboard bridge with web fallback
     async function nativeReadClipboard() {
       try {
         if (window.Capacitor?.Plugins?.Clipboard?.read) {
           const res = await window.Capacitor.Plugins.Clipboard.read();
           return String(res?.value || '');
         }
-        if (navigator.clipboard?.readText) {
-          return await navigator.clipboard.readText();
-        }
+        if (navigator.clipboard?.readText) return await navigator.clipboard.readText();
       } catch {}
       return '';
     }
@@ -444,8 +476,8 @@
       await nativeWriteClipboard(code);
       if (btnEl) {
         const prev = btnEl.textContent;
-        btnEl.textContent = 'Copied!';
-        setTimeout(() => { btnEl.textContent = prev; }, 1200);
+        btnEl.textContent = 'Copied';
+        setTimeout(() => { btnEl.textContent = prev; }, 1100);
       }
     }
 
@@ -511,14 +543,30 @@
 
     function setBookTarget(bm) {
       state.bookTarget = bm;
-      document.querySelectorAll('#bookBmRow .bm-pill').forEach(el => {
+      document.querySelectorAll('#bookBmRow .pill').forEach(el => {
         el.classList.toggle('active', el.dataset.bm === bm);
       });
     }
 
-    function toggleTierRow() {
+    function setTargetPreset(val) {
+      document.getElementById('predTargetOdds').value = String(val);
+    }
+
+    function syncPredictControls() {
       const m = document.getElementById('predictModel').value;
-      document.getElementById('tierField').style.opacity = m === 'dee-bb' ? '1' : '0.4';
+      document.getElementById('sportField').style.display = m === 'dee-bb' ? 'none' : 'block';
+      document.getElementById('tierField').style.display = m === 'dee-bb' ? 'block' : 'none';
+    }
+
+    function updateResetPoolBtn() {
+      const btn = document.getElementById('resetPoolBtn');
+      const n = state.seenEventIds.size;
+      btn.textContent = n > 0 ? `Reset Pool (${n})` : 'Reset Pool';
+    }
+
+    function resetSeenPool() {
+      state.seenEventIds.clear();
+      updateResetPoolBtn();
     }
 
     async function checkHealth() {
@@ -551,12 +599,12 @@
       return `
         <div class="code-box">
           <div>
-            <div class="leg-sub">LIVE ${esc(bmName.toUpperCase())} CODE</div>
+            <div class="leg-sub">${esc(bmName.toUpperCase())}</div>
             <div class="code-val">${esc(code)}</div>
-            <div class="code-meta">${count} leg${count === 1 ? '' : 's'} · Total Odds <b>${Number(totalOdds || 1).toFixed(2)}</b></div>
+            <div class="code-meta">${count} legs · <b>${Number(totalOdds || 1).toFixed(2)}x</b></div>
           </div>
           <div class="row">
-            <button class="btn btn-sm" type="button" onclick="copyCode('${esc(code)}', this)">Copy</button>
+            <button class="btn btn-sm" type="button" onclick="copyCode('${esc(code)}', this)">Copy Code</button>
             <a class="btn btn-ghost btn-sm" href="${esc(url)}" target="_blank" rel="noopener">Open</a>
           </div>
         </div>`;
@@ -577,7 +625,7 @@
       const resEl = document.getElementById('bookResult');
       const btn = document.getElementById('bookBtn');
       if (!text && !state.overrides.length) {
-        statusEl.innerHTML = '<div class="alert">Paste at least one match pick first.</div>';
+        statusEl.innerHTML = '<div class="alert">Paste at least one pick.</div>';
         return;
       }
       btn.disabled = true;
@@ -603,7 +651,7 @@
         statusEl.innerHTML = `<div class="alert">${esc(e?.message || e)}</div>`;
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Book Live Code';
+        btn.textContent = 'Book';
       }
     }
 
@@ -613,9 +661,9 @@
         html += renderCodeCard(data.bookingCode, data.totalOdds, data.honored?.length || 0, data.shareURL, data.bookmaker);
       }
       if (data.honored?.length) {
-        html += `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px;">
-          <div class="card-title" style="margin:0;">Honored (${data.honored.length})</div>
-          <button class="btn btn-ghost btn-sm" type="button" onclick="sendHonoredToEditor()">Edit in Slip Editor</button>
+        html += `<div class="card"><div class="card-head">
+          <div class="card-title">Honored (${data.honored.length})</div>
+          <button class="btn btn-ghost btn-sm" type="button" onclick="sendHonoredToEditor()">Edit</button>
         </div><div class="list-col">`;
         data.honored.forEach((h, idx) => {
           html += `
@@ -629,20 +677,20 @@
               </div>
               <div class="row" style="justify-content:space-between;">
                 <span class="leg-pick">${esc(h.pickLabel)}</span>
-                <button class="btn btn-ghost btn-sm" type="button" onclick="openMarketDrawerForBook(${idx})">Edit Market</button>
+                <button class="btn btn-ghost btn-sm" type="button" onclick="openMarketDrawerForBook(${idx})">Edit</button>
               </div>
             </div>`;
         });
         html += '</div></div>';
       }
       if (data.unresolved?.length) {
-        html += `<div class="card"><div class="card-title">Unresolved (${data.unresolved.length})</div><div class="list-col">`;
+        html += `<div class="card"><div class="card-head"><div class="card-title">Unresolved (${data.unresolved.length})</div></div><div class="list-col">`;
         data.unresolved.forEach((u, uIdx) => {
           const chipsHtml = (u.availableOptions || []).map((o, oIdx) =>
             `<button class="chip" type="button" onclick="applyFallbackChip(${uIdx}, ${oIdx})">${esc(o.label)}<b>${Number(o.odds).toFixed(2)}</b></button>`
           ).join('');
           const sugHtml = (u.suggestions || []).length
-            ? `<div class="leg-sub" style="margin-top:4px;">Nearby live fixtures: ${u.suggestions.map(esc).join(' · ')}</div>`
+            ? `<div class="leg-sub">${u.suggestions.map(esc).join(' · ')}</div>`
             : '';
           html += `
             <div class="leg-item suspended">
@@ -718,11 +766,11 @@
       const btn = document.getElementById('importBtn');
       document.getElementById('rebookResult').innerHTML = '';
       if (!code) {
-        statusEl.innerHTML = '<div class="alert">Enter a booking code first.</div>';
+        statusEl.innerHTML = '<div class="alert">Enter a booking code.</div>';
         return;
       }
       btn.disabled = true;
-      btn.textContent = 'Decoding...';
+      btn.textContent = '...';
       statusEl.innerHTML = '';
       try {
         const res = await safeParseResponse(await fetch('/api/import', {
@@ -731,12 +779,11 @@
           body: JSON.stringify({ sourceBookmaker, code }),
         }));
         if (!res.ok || !res.data?.success) {
-          statusEl.innerHTML = `<div class="alert">${esc(res.error || res.data?.error || 'Could not decode booking code')}</div>`;
+          statusEl.innerHTML = `<div class="alert">${esc(res.error || res.data?.error || 'Import failed')}</div>`;
           return;
         }
         state.editorLegs = res.data.legs || [];
         renderEditor();
-        statusEl.innerHTML = `<div class="alert alert-info">Imported <b>${esc(res.data.sourceCode)}</b> from ${esc(BM_LABELS[sourceBookmaker] || sourceBookmaker)} (${state.editorLegs.length} legs). Pick your Target Bookmaker and tap <b>Rebook Code</b>.</div>`;
       } catch (e) {
         statusEl.innerHTML = `<div class="alert">${esc(e?.message || e)}</div>`;
       } finally {
@@ -758,7 +805,7 @@
           totalOdds *= Number(l.lockedSelection.odds) || 1;
         }
       });
-      document.getElementById('editorOdds').textContent = totalOdds.toFixed(2);
+      document.getElementById('editorOdds').textContent = totalOdds.toFixed(2) + 'x';
 
       listEl.innerHTML = legs.map((l, idx) => {
         const ls = l.lockedSelection;
@@ -779,7 +826,7 @@
                 ${isSusp ? '<span class="tag-susp">Suspended</span>' : ''}
               </div>
               <div class="row">
-                ${canEditMarket ? `<button class="btn btn-ghost btn-sm" type="button" onclick="openMarketDrawerForEditor(${idx})">Edit Market</button>` : ''}
+                ${canEditMarket ? `<button class="btn btn-ghost btn-sm" type="button" onclick="openMarketDrawerForEditor(${idx})">Edit</button>` : ''}
                 <button class="btn btn-danger btn-sm" type="button" onclick="removeEditorLeg(${idx})">Delete</button>
               </div>
             </div>
@@ -801,7 +848,7 @@
         raw: val,
         sport: 'football',
         sportId: 'sr:sport:1',
-        league: 'Pending Resolution',
+        league: 'Pending',
         kickoff: 'Upcoming',
         homeTeam: '',
         awayTeam: '',
@@ -820,7 +867,8 @@
       const targetBookmaker = document.getElementById('targetBmSelect').value;
       if (!state.editorLegs.length) return;
       btn.disabled = true;
-      btn.textContent = 'Rebooking...';
+      btn.textContent = '...';
+      statusEl.innerHTML = '';
       try {
         const res = await safeParseResponse(await fetch('/api/book', {
           method: 'POST',
@@ -835,15 +883,18 @@
           return;
         }
         let html = renderCodeCard(res.data.bookingCode, res.data.totalOdds, res.data.honored?.length || 0, res.data.shareURL, res.data.bookmaker);
+        if (!res.data.bookingCode && res.data.upstreamMessage) {
+          html += `<div class="alert">${esc(res.data.upstreamMessage)}</div>`;
+        }
         if (res.data.unresolved?.length) {
-          html += `<div class="alert">${res.data.unresolved.length} leg(s) unresolved on ${esc(BM_LABELS[targetBookmaker] || targetBookmaker)}: ${res.data.unresolved.map(u => esc(u.raw + ' (' + u.reason + ')')).join('; ')}</div>`;
+          html += `<div class="alert">${res.data.unresolved.length} unresolved: ${res.data.unresolved.map(u => esc(u.raw)).join(', ')}</div>`;
         }
         resEl.innerHTML = html;
       } catch (e) {
         statusEl.innerHTML = `<div class="alert">${esc(e?.message || e)}</div>`;
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Rebook Code';
+        btn.textContent = 'Rebook';
       }
     }
 
@@ -851,9 +902,9 @@
     async function openMarketDrawer(ctx) {
       state.modalContext = ctx;
       const bm = ctx.bookmaker || 'sportybet_ng';
-      document.getElementById('modalMatchTitle').textContent = ctx.matchName || 'Select Live Market';
-      document.getElementById('modalMatchSub').textContent = `Loading active ${BM_LABELS[bm] || bm} markets...`;
-      document.getElementById('modalBody').innerHTML = '<div class="muted-center">Fetching live odds...</div>';
+      document.getElementById('modalMatchTitle').textContent = ctx.matchName || 'Markets';
+      document.getElementById('modalMatchSub').textContent = 'Loading...';
+      document.getElementById('modalBody').innerHTML = '<div class="muted-center">Loading...</div>';
       document.getElementById('marketModal').classList.add('open');
 
       try {
@@ -865,7 +916,7 @@
           return;
         }
         const groups = res.data.groups;
-        document.getElementById('modalMatchSub').textContent = `${res.data.totalOptions || 0} active options available`;
+        document.getElementById('modalMatchSub').textContent = `${res.data.totalOptions || 0} options`;
         let html = '';
         Object.keys(groups).forEach(gName => {
           const opts = groups[gName] || [];
@@ -877,7 +928,7 @@
           html += '</div>';
         });
         state.modalGroups = groups;
-        document.getElementById('modalBody').innerHTML = html || '<div class="muted-center">No active markets currently listed for this event.</div>';
+        document.getElementById('modalBody').innerHTML = html || '<div class="muted-center">No active markets.</div>';
       } catch (e) {
         document.getElementById('modalBody').innerHTML = `<div class="alert">${esc(e?.message || e)}</div>`;
       }
@@ -959,14 +1010,35 @@
       const btn = document.getElementById('predictBtn');
       const statusEl = document.getElementById('predictStatus');
       const resEl = document.getElementById('predictResult');
+
       const model = document.getElementById('predictModel').value;
+      const targetBookmaker = document.getElementById('predictHub').value;
+      const targetOddsVal = parseFloat(document.getElementById('predTargetOdds').value);
+      const maxLegsRaw = document.getElementById('predMaxLegs').value.trim();
+      const maxLegs = maxLegsRaw ? parseInt(maxLegsRaw, 10) : undefined;
+      const sportSel = document.getElementById('predictSport').value;
+      const marketSel = document.getElementById('predictMarket').value;
       const tier = document.getElementById('predictTier').value;
-      const maxLegs = Number(document.getElementById('predMaxLegs').value) || 6;
-      const minProb = Number(document.getElementById('predMinProb').value) || 0.55;
-      const maxOdds = Number(document.getElementById('predMaxOdds').value) || 25;
+
+      const payload = {
+        model,
+        targetBookmaker,
+        tier,
+        sports: sportSel === 'all' ? 'all' : [sportSel],
+        markets: marketSel === 'all' ? 'all' : [marketSel],
+        excludeEventIds: Array.from(state.seenEventIds),
+        nonce: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        autoBook: true,
+      };
+      if (Number.isFinite(targetOddsVal) && targetOddsVal >= 1.15) {
+        payload.targetOdds = targetOddsVal;
+      }
+      if (maxLegs && Number.isFinite(maxLegs)) {
+        payload.maxLegs = maxLegs;
+      }
 
       btn.disabled = true;
-      btn.textContent = 'Scanning Live Markets...';
+      btn.textContent = 'Generating...';
       statusEl.innerHTML = '';
       resEl.innerHTML = '';
 
@@ -974,31 +1046,54 @@
         const res = await safeParseResponse(await fetch('/api/predict', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model, tier, maxLegs, minProb, maxOdds, targetBookmaker: 'sportybet_ng', autoBook: true }),
+          body: JSON.stringify(payload),
         }));
         if (!res.ok || !res.data?.success) {
-          statusEl.innerHTML = `<div class="alert alert-info">${esc(res.error || res.data?.message || res.data?.error || 'No picks generated')}</div>`;
+          statusEl.innerHTML = `<div class="alert alert-info">${esc(res.error || res.data?.reason || res.data?.message || 'No picks found')}</div>`;
           return;
         }
         const d = res.data;
         state.lastPredictPicks = d.picks || [];
-        let html = renderCodeCard(d.bookingCode, d.totalOdds, state.lastPredictPicks.length, d.shareURL, 'sportybet_ng');
-        html += `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px;">
-          <div class="card-title" style="margin:0;">Ranked Picks (${state.lastPredictPicks.length})</div>
-          <button class="btn btn-ghost btn-sm" type="button" onclick="sendPredictToEditor()">Send to Slip Editor</button>
+        state.lastPredictPicks.forEach(p => {
+          const eid = p.sourceEventId || p.lockedSelection?.eventId;
+          if (eid) state.seenEventIds.add(String(eid));
+        });
+        updateResetPoolBtn();
+
+        let html = '';
+        if (d.exactTargetMet === false && d.targetOdds) {
+          html += `<div class="alert alert-info">Target ${Number(d.targetOdds).toFixed(2)}x unreachable · Closest ${Number(d.closestOdds || d.totalOdds).toFixed(2)}x</div>`;
+        }
+        if (d.bookingCode) {
+          html += renderCodeCard(d.bookingCode, d.totalOdds, state.lastPredictPicks.length, d.shareURL, targetBookmaker);
+        } else if (d.message) {
+          html += `<div class="alert alert-info">${esc(d.message)}</div>`;
+        }
+
+        if (model === 'dee-bb' && Array.isArray(d.fixtures) && d.fixtures.length) {
+          html += `<details class="slate"><summary><span>Upcoming Basketball Slate</span><span>${d.fixtures.length} games</span></summary><div class="slate-list">`;
+          d.fixtures.slice(0, 30).forEach(f => {
+            html += `<div class="slate-row"><span>${esc(f.matchName)}</span><span class="leg-sub">${esc(f.league)}</span></div>`;
+          });
+          html += '</div></details>';
+        }
+
+        html += `<div class="card"><div class="card-head">
+          <div class="card-title">Picks (${state.lastPredictPicks.length}) · ${Number(d.totalOdds).toFixed(2)}x</div>
+          <button class="btn btn-ghost btn-sm" type="button" onclick="sendPredictToEditor()">Edit</button>
         </div><div class="list-col">`;
+
         state.lastPredictPicks.forEach(p => {
           const tierHtml = p.tierLabel
             ? `<span class="tier-badge ${p.tier === 'tier2' ? 't2' : ''}">${esc(p.tierLabel)}</span>`
             : '';
           const probPct = Math.round((p.fairProbability || p.probability || 0) * 100);
-          const evTxt = p.evRatio ? ` · EV ${Number(p.evRatio).toFixed(2)}` : '';
           html += `
             <div class="leg-item">
               <div class="leg-top">
                 <div>
                   <div class="leg-match">${esc(p.matchName)}</div>
-                  <div class="leg-sub">${esc(p.sport.toUpperCase())} · ${esc(p.league)} · p=${probPct}%${evTxt}</div>
+                  <div class="leg-sub">${esc(p.league)} · ${probPct}%</div>
                 </div>
                 <span class="odds-badge">${Number(p.odds).toFixed(2)}</span>
               </div>
@@ -1011,7 +1106,7 @@
         statusEl.innerHTML = `<div class="alert">${esc(e?.message || e)}</div>`;
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Generate & Book Picks';
+        btn.textContent = 'Generate';
       }
     }
 
@@ -1026,6 +1121,7 @@
     window.addEventListener('online', () => { document.getElementById('offlineBanner').classList.remove('show'); checkHealth(); });
 
     (function init() {
+      document.getElementById('brandLogo').src = BRAND_LOGO_URL;
       const qs = new URLSearchParams(window.location.search);
       const tabParam = qs.get('tab');
       if (tabParam && ['book', 'import', 'predict'].includes(tabParam)) {
@@ -1033,7 +1129,8 @@
       } else if (window.location.hostname.startsWith('picks.')) {
         switchTab('predict');
       }
-      toggleTierRow();
+      syncPredictControls();
+      updateResetPoolBtn();
       checkHealth();
     })();
   </script>

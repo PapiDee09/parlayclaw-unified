@@ -54,10 +54,11 @@ const MANIFEST = {
 };
 
 const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#121212"/>
-  <rect x="44" y="44" width="424" height="424" rx="68" fill="none" stroke="#2c2c2c" stroke-width="10"/>
-  <circle cx="388" cy="124" r="24" fill="#c7f36b"/>
-  <text x="248" y="314" text-anchor="middle" font-family="Manrope,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="196" font-weight="800" letter-spacing="-10" fill="#ffffff">PC</text>
+  <rect width="512" height="512" rx="112" fill="#000000"/>
+  <path d="M132 376 L196 136 L248 136 L184 376 Z" fill="#FFFFFF"/>
+  <path d="M236 376 L300 136 L352 136 L288 376 Z" fill="#FFFFFF"/>
+  <path d="M340 284 L380 136 L416 136 L376 284 Z" fill="#FFFFFF"/>
+  <rect x="334" y="324" width="52" height="52" rx="10" fill="#FFFFFF"/>
 </svg>`;
 
 function corsHeaders(request: Request): Record<string, string> {
@@ -159,7 +160,7 @@ export default {
         return jsonResponse(request, {
           ...sb,
           app: "parlayclaw-unified",
-          version: "4.3.0",
+          version: "4.4.0",
           relayConfigured: Boolean(relay),
           adapterHealth: {
             sportybet_ng: sb,
@@ -256,17 +257,37 @@ export default {
         const body = parsed.data;
         const modelKey = String(body.model || "value-filter").toLowerCase();
         const model = MODELS[modelKey] || MODELS["value-filter"];
+        const targetBookmaker = (String(body.targetBookmaker || "sportybet_ng").toLowerCase() as BookmakerId);
+        const autoBook = body.autoBook !== false;
+
         const result = await model.predict(
           {
+            targetOdds: body.targetOdds,
             maxLegs: body.maxLegs,
             minProb: body.minProb,
             maxOdds: body.maxOdds,
+            sports: body.sports,
+            markets: body.markets,
             tier: body.tier || "all",
-            targetBookmaker: body.targetBookmaker || "sportybet_ng",
-            autoBook: body.autoBook !== false,
+            excludeEventIds: Array.isArray(body.excludeEventIds) ? body.excludeEventIds : [],
+            nonce: body.nonce ?? Date.now(),
+            targetBookmaker,
+            autoBook,
           },
           budget
         );
+
+        // If targetBookmaker is a non-SportyBet hub (e.g. msport, bet9ja), book through its adapter
+        if (autoBook && result.success && result.picks.length > 0 && targetBookmaker !== "sportybet_ng") {
+          const adapter = getAdapter(targetBookmaker);
+          const booked = await adapter.book({ legs: result.picks }, budget);
+          result.bookingCode = booked.bookingCode;
+          result.shareURL = booked.shareURL;
+          if (!booked.bookingCode && booked.upstreamMessage) {
+            result.message = booked.upstreamMessage;
+          }
+        }
+
         return jsonResponse(request, result);
       }
 

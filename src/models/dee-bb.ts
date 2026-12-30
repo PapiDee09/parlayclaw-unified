@@ -1,6 +1,6 @@
-// src/models/dee-bb.ts — Live DEE BB Basketball Statistical Projection Model
+// src/models/dee-bb.ts — Live DEE BB Basketball Statistical Projection Model (v4.4.0)
 // Targets sr:sport:2 across all active global leagues (NBA, NCAA, EuroLeague, EuroCup, ABA Liga, CBA, NBL, Liga ACB, KBL, IBL, NBB)
-// Pulls Basketball markets 219 (Winner incl. OT), 223 (Handicap/Spread), 225 (Game Total), 227 (Home Team Total), 228 (Away Team Total)
+// Feeds directly into the Target-Odds Combinator with vig-removed p_fair, multi-tier qualification, and zero-repeat freshness.
 
 import { formatKickoff, generateSportyShareCode } from "../adapters/sportybet-ng";
 import {
@@ -15,7 +15,16 @@ import {
   sportyFetch,
 } from "../core/http";
 import { CanonicalMarketType } from "../core/schema";
-import { PredictionModel, PredictParams, PredictPick, PredictResult, PredictTierFilter } from "./types";
+import { classifyMarketCategory, solveTargetOdds } from "./combinator";
+import {
+  MarketCategory,
+  PredictFixtureSummary,
+  PredictionModel,
+  PredictParams,
+  PredictPick,
+  PredictResult,
+  PredictTierFilter,
+} from "./types";
 
 const DEE_BB_MARKETS = "219,223,225,227,228";
 
@@ -33,7 +42,7 @@ async function fetchBasketballCatalogue(budget: RequestBudget): Promise<{ events
   for (let page = 1; page <= 2; page++) {
     if (page > 1) await sleep(350);
     const url = `${SPORTY_BASE}/factsCenter/pcUpcomingEvents?sportId=sr:sport:2&marketId=${DEE_BB_MARKETS}&pageSize=100&pageNum=${page}&option=1&timeline=48&_t=${Date.now()}`;
-    let { res } = await sportyFetch(url, budget);
+    const { res } = await sportyFetch(url, budget);
     let json = res?.ok ? await safeJson(res) : null;
     if (json?.bizCode === 19411) {
       await sleep(800);
@@ -84,19 +93,37 @@ function formatBbLabel(mid: string, mDesc: string, oDesc: string, spec: string |
   return mDesc ? `${mDesc}: ${cleanO}` : cleanO;
 }
 
+function normalizeMarketsFilter(markets?: MarketCategory[] | "all"): Set<string> | null {
+  if (!markets || markets === "all") return null;
+  const list = Array.isArray(markets) ? markets : [String(markets)];
+  const cleaned = list
+    .map((m) => String(m || "").trim().toLowerCase())
+    .filter((m) => m && m !== "all");
+  return cleaned.length ? new Set(cleaned) : null;
+}
+
 export class DeeBbModel implements PredictionModel {
   readonly id = "dee-bb";
   readonly name = "DEE BB (Basketball Analytics)";
   readonly ready = true;
 
   async predict(params: PredictParams, budget: RequestBudget): Promise<PredictResult> {
-    const maxLegs = Math.min(Math.max(parseInt(String(params?.maxLegs ?? 6), 10) || 6, 1), 15);
-    const maxOdds = Math.min(Math.max(parseFloat(String(params?.maxOdds ?? 35)) || 35, 1.5), 300);
+    const targetOdds =
+      params?.targetOdds !== undefined &&
+      params?.targetOdds !== null &&
+      Number.isFinite(Number(params.targetOdds)) &&
+      Number(params.targetOdds) >= 1.15
+        ? Number(params.targetOdds)
+        : undefined;
+
     const tierFilter: PredictTierFilter =
       params?.tier === "tier1" || params?.tier === "tier2" ? params.tier : "all";
+    const marketFilter = normalizeMarketsFilter(params?.markets);
     const autoBook = params?.autoBook !== false;
+    const targetBookmaker = params?.targetBookmaker || "sportybet_ng";
 
     const { events, leagueCount } = await fetchBasketballCatalogue(budget);
+    const fixtures: PredictFixtureSummary[] = [];
     const candidates: PredictPick[] = [];
 
     for (const ev of events) {
@@ -109,10 +136,24 @@ export class DeeBbModel implements PredictionModel {
       const league = String(ev._league || ev?.sport?.category?.tournament?.name || "Basketball");
       const kickoff = formatKickoff(ev.estimateStartTime);
 
+      fixtures.push({
+        eventId: evId,
+        matchName,
+        homeTeam,
+        awayTeam,
+        league,
+        sport: "basketball",
+        kickoff,
+      });
+
       for (const m of ev.markets || []) {
         const mid = String(m.id || "");
         if (!["219", "223", "225", "227", "228"].includes(mid)) continue;
         if (!isMarketActive(m)) continue;
+
+        const mLabel = String(m.desc || m.name || `Market ${mid}`);
+        const mCat = classifyMarketCategory(mid, mLabel);
+        if (marketFilter && (mCat === "other" || !marketFilter.has(mCat))) continue;
 
         const activeOutcomes = (m.outcomes || []).filter(
           (o: any) => isOutcomeActive(o) && parseFloat(o.odds) >= 1.05
@@ -127,38 +168,36 @@ export class DeeBbModel implements PredictionModel {
         if (!Number.isFinite(overround) || overround <= 0) continue;
 
         const spec: string | null = m.specifier ? String(m.specifier) : null;
-        const mLabel = String(m.desc || m.name || `Market ${mid}`);
 
         for (const o of activeOutcomes) {
           const odds = parseFloat(o.odds);
-          if (!Number.isFinite(odds) || odds < 1.18 || odds > 2.40) continue;
+          if (!Number.isFinite(odds) || odds < 1.15 || odds > 2.65) continue;
 
           // True vig-removed fair probability
           const pFair = 1 / odds / overround;
-          const evRatio = odds * pFair; // equals 1 / overround (vig efficiency)
+          const evRatio = odds * pFair;
           const oDesc = String(o.desc || "");
           const isPositiveSpread = mid === "223" && /\(\+\d/.test(oDesc);
 
-          // Multi-Tier Basketball Qualification Rules
           let tier: "tier1" | "tier2" | null = null;
           let tierLabel = "";
 
-          // Tier 1 (Safe / Core): + spreads, alt game totals, strong-favorite ML (odds 1.18-1.65, p_fair >= 0.62)
+          // Tier 1 (Safe / Core): + spreads, alt game totals, strong-favorite ML (odds 1.15-1.65, p_fair >= 0.60)
           if (
-            odds >= 1.18 &&
+            odds >= 1.15 &&
             odds <= 1.65 &&
-            pFair >= 0.62 &&
+            pFair >= 0.60 &&
             (mid === "219" || mid === "225" || isPositiveSpread || mid === "223")
           ) {
             tier = "tier1";
             tierLabel = "Tier 1 Safe";
           }
-          // Tier 2 (Value / Team Totals): Team Totals (227/228) & tight spreads/totals (odds 1.65-2.40, evRatio >= 0.94)
+          // Tier 2 (Value / Team Totals): Team Totals (227/228) & value spreads/totals (odds 1.65-2.65, evRatio >= 0.93)
           else if (
             odds > 1.65 &&
-            odds <= 2.40 &&
-            evRatio >= 0.94 &&
-            (mid === "227" || mid === "228" || mid === "223" || mid === "225")
+            odds <= 2.65 &&
+            evRatio >= 0.93 &&
+            (mid === "227" || mid === "228" || mid === "223" || mid === "225" || mid === "219")
           ) {
             tier = "tier2";
             tierLabel = "Tier 2 Value";
@@ -168,8 +207,7 @@ export class DeeBbModel implements PredictionModel {
           if (tierFilter !== "all" && tier !== tierFilter) continue;
 
           const pickLabel = formatBbLabel(mid, mLabel, oDesc, spec);
-          // Composite score = p_fair * evRatio (with slight preference for Team Totals in Tier 2)
-          const ttBonus = tier === "tier2" && (mid === "227" || mid === "228") ? 1.02 : 1.0;
+          const ttBonus = tier === "tier2" && (mid === "227" || mid === "228") ? 1.03 : 1.0;
           const score = pFair * evRatio * ttBonus;
 
           candidates.push({
@@ -184,6 +222,7 @@ export class DeeBbModel implements PredictionModel {
             awayTeam,
             matchName,
             marketType: marketTypeForBb(mid),
+            marketCategory: mCat === "other" ? undefined : mCat,
             sourceBookmaker: "sportybet_ng",
             sourceEventId: evId,
             status: "active",
@@ -211,44 +250,43 @@ export class DeeBbModel implements PredictionModel {
       }
     }
 
-    candidates.sort((a, b) => b.score - a.score);
+    const solved = solveTargetOdds(candidates, {
+      targetOdds,
+      maxLegs: params?.maxLegs,
+      maxOdds: params?.maxOdds,
+      excludeEventIds: params?.excludeEventIds,
+      nonce: params?.nonce,
+    });
 
-    // Enforce 1 pick max per eventId + maxOdds ceiling
-    const picked: PredictPick[] = [];
-    const usedEvents = new Set<string>();
-    let runningOdds = 1;
-
-    for (const c of candidates) {
-      if (picked.length >= maxLegs) break;
-      const evId = c.sourceEventId || c.id;
-      if (usedEvents.has(evId)) continue;
-      if (picked.length > 0 && runningOdds * c.odds > maxOdds) continue;
-      if (picked.length === 0 && c.odds > maxOdds) continue;
-      picked.push(c);
-      usedEvents.add(evId);
-      runningOdds *= c.odds;
-    }
-
-    if (!picked.length) {
+    if (!solved.picks.length) {
       return {
         success: false,
         model: this.id,
+        targetBookmaker,
         tierFilter,
         leaguesScanned: leagueCount,
-        method: "DEE BB Vig-Removed Basketball Projection Engine (sr:sport:2 · Markets 219/223/225/227/228)",
+        poolSize: candidates.length,
+        targetOdds,
+        exactTargetMet: false,
+        closestOdds: 0,
+        reason: solved.reason,
+        method: "DEE BB Vig-Removed Target-Odds Engine (sr:sport:2 · Markets 219/223/225/227/228)",
+        fixtures,
         picks: [],
         totalOdds: 0,
         bookingCode: null,
         shareURL: null,
-        message: `No qualifying DEE BB basketball picks matched tier="${tierFilter}" across ${leagueCount} live leagues right now.`,
+        message:
+          solved.reason ||
+          `No qualifying DEE BB basketball picks matched tier="${tierFilter}" across ${leagueCount} live leagues right now.`,
       };
     }
 
     let bookingCode: string | null = null;
     let shareURL: string | null = null;
-    if (autoBook) {
+    if (autoBook && targetBookmaker === "sportybet_ng") {
       const shareRes = await generateSportyShareCode(
-        picked.map((p) => ({
+        solved.picks.map((p) => ({
           eventId: p.lockedSelection!.eventId,
           marketId: p.lockedSelection!.marketId,
           specifier: p.lockedSelection!.specifier,
@@ -263,11 +301,19 @@ export class DeeBbModel implements PredictionModel {
     return {
       success: true,
       model: this.id,
+      targetBookmaker,
       tierFilter,
       leaguesScanned: leagueCount,
-      method: "DEE BB Vig-Removed Basketball Projection Engine (sr:sport:2 · Markets 219/223/225/227/228)",
-      picks: picked,
-      totalOdds: +runningOdds.toFixed(2),
+      poolSize: candidates.length,
+      targetOdds,
+      exactTargetMet: solved.exactTargetMet,
+      closestOdds: solved.closestOdds,
+      reason: solved.reason,
+      usedFallbackEvents: solved.usedFallbackEvents,
+      method: "DEE BB Vig-Removed Target-Odds Engine (sr:sport:2 · Markets 219/223/225/227/228)",
+      fixtures,
+      picks: solved.picks,
+      totalOdds: solved.totalOdds,
       bookingCode,
       shareURL,
     };
